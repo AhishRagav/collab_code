@@ -54,28 +54,69 @@ io.on('connection',socket=>{
         io.to(socket.roomId).emit('project-message',data);
         const isAiPresent = message.includes('@ai');
         if(isAiPresent){
-            // console.log("yes ai is present");
-            let res= await generateResult(data.message);
-            const parsed = JSON.parse(res);
-            console.log("lets see the parsed message : ",parsed);
-            console.log("lets see the res message : ",res);
-            console.log("lets see the res message type : ",typeof res);
-            console.log("lets see the parsed message type : ",typeof parsed.text);
-            // console.log(res);
-            let newmessage={
-                email:'AI@ai.com',
-                sender:'67d7da39b9b904cb0ad30971',
-                project:socket.roomId,
-                message:parsed.text,
-            }
-            await Chat.create(newmessage);
-            io.to(socket.roomId).emit('project-message',{
-                message:res.toString(),
-                sender:{
-                    _id:'67d7da39b9b904cb0ad30971',
-                    email:'AI@ai.com'
+            try {
+                let res = await generateResult(data.message);
+                let cleaned = typeof res === 'string' ? res.trim() : JSON.stringify(res);
+                if (cleaned.startsWith('```json')) {
+                    cleaned = cleaned.replace(/^```json\s*/, '').replace(/\s*```$/, '');
+                } else if (cleaned.startsWith('```')) {
+                    cleaned = cleaned.replace(/^```\s*/, '').replace(/\s*```$/, '');
                 }
-            })
+
+                let parsed;
+                try {
+                    parsed = JSON.parse(cleaned);
+                } catch (pe) {
+                    parsed = { text: cleaned };
+                }
+
+                if (parsed.fileTree && typeof parsed.fileTree === 'object') {
+                    try {
+                        await project_model.findByIdAndUpdate(socket.roomId, { fileTree: parsed.fileTree });
+                    } catch (dbErr) {
+                        console.error("Failed to save AI fileTree to project DB:", dbErr.message);
+                    }
+                }
+
+                const aiSenderId = socket.user?._id || socket.project?.users?.[0] || '67d7da39b9b904cb0ad30971';
+                let newmessage = {
+                    email: 'AI@ai.com',
+                    sender: aiSenderId,
+                    project: socket.roomId,
+                    message: parsed.text || cleaned,
+                };
+                await Chat.create(newmessage);
+                io.to(socket.roomId).emit('project-message', {
+                    message: JSON.stringify(parsed),
+                    sender: {
+                        _id: aiSenderId,
+                        email: 'AI@ai.com'
+                    }
+                });
+            } catch (aiErr) {
+                console.error("AI Generation error:", aiErr.message);
+                const errorPayload = {
+                    text: `[AI Assistant]: ${aiErr.message || "Failed to generate AI response. Please check your Gemini API key."}`
+                };
+                const aiSenderId = socket.user?._id || socket.project?.users?.[0] || '67d7da39b9b904cb0ad30971';
+                try {
+                    await Chat.create({
+                        email: 'AI@ai.com',
+                        sender: aiSenderId,
+                        project: socket.roomId,
+                        message: errorPayload.text,
+                    });
+                } catch (dbErr) {
+                    console.error("Failed to save error chat to DB:", dbErr.message);
+                }
+                io.to(socket.roomId).emit('project-message', {
+                    message: JSON.stringify(errorPayload),
+                    sender: {
+                        _id: aiSenderId,
+                        email: 'AI@ai.com'
+                    }
+                });
+            }
             return;
         }
     })

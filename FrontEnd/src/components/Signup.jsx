@@ -1,19 +1,18 @@
+import React, { useContext, useState } from "react";
 import axios from "../config/axios.js";
-import React, { useState,useContext } from "react";
-import { Input } from "./Input";
 import { FaEye, FaEyeSlash, FaGoogle } from "react-icons/fa";
-import FloatingDockDesktop from "./FloatingDockDesktop";
-import { useNavigate } from "react-router-dom";
-import { UserContext } from "../context/UserContext.jsx";
-
+import { Link, useNavigate } from "react-router-dom";
+import { UserContext } from "../context/Usercontext.jsx";
 import { useGoogleLogin } from "@react-oauth/google";
+import { ArrowLeft, Code2 } from "lucide-react";
 
 const Signup = () => {
   const navigate = useNavigate();
-  const  {user,setUser}  = useContext(UserContext);
+  const { setUser } = useContext(UserContext);
 
   const [showPassword, setShowPassword] = useState(false);
   const [showconfirmpassword, setShowconfirmpassword] = useState(false);
+  const [errorMessage, setErrorMessage] = useState("");
   const [formData, setFormData] = useState({
     firstname: "",
     lastname: "",
@@ -32,210 +31,238 @@ const Signup = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    setErrorMessage("");
     if (formData.password !== formData.confirmpassword) {
-      alert("Passwords do not match!");
+      setErrorMessage("Passwords do not match!");
       return;
     }
-    // console.log(import.meta.env.VITE_API_URL);
-    console.log("Form submitted:", formData);
 
     axios
       .post("/users/register", formData)
       .then((res) => {
-        console.log(res.data);
         localStorage.setItem("token", res.data.token);
-        setUser(res.data);
+        setUser(res.data.user || res.data);
         navigate("/");
       })
       .catch((err) => {
         console.log(err);
+        const msg =
+          err.response?.data?.message ||
+          err.response?.data?.errors?.[0]?.msg ||
+          (typeof err.response?.data === "string"
+            ? err.response.data
+            : "Registration failed. Please try again.");
+        setErrorMessage(msg);
       });
   };
 
   const handleGoogleSignIn = useGoogleLogin({
     onSuccess: async (tokenResponse) => {
-      console.log(tokenResponse)
-      console.log("Access Token:", tokenResponse.access_token);
-
-      // Fetch user info from Google API
       try {
         const res = await fetch("https://www.googleapis.com/oauth2/v2/userinfo", {
           headers: { Authorization: `Bearer ${tokenResponse.access_token}` },
         });
-
         const data = await res.json();
-        console.log("User Data:", data);
-        
-         const userDetails = {
-          email: data.email,           
-          firstname: data.given_name,  
-          lastname: data.family_name,  
+        const userDetails = {
+          email: data.email,
+          firstname: data.given_name,
+          lastname: data.family_name,
         };
-        console.log(userDetails);
         const { email, firstname, lastname } = userDetails;
-        //backend token
-      axios
+        axios
           .post(
             "/users/google-register",
-        { 
-          email,
-          firstname,
-          lastname,
-        },
-        { withCredentials: true } // Important for cookies
-      )
-      .then((res) => {
-        console.log("Backend Response:", res.data);
-
-        // Store token in localStorage (if needed)
-        localStorage.setItem("token", res.data.token);
-
-        // Set user state
-        setUser(res.data.response);
-
-        // Redirect user
-        navigate("/");
-      })
-      .catch((err) => {
-        console.error("Error:", err.response?.data || err.message);
-      });
-
+            { email, firstname, lastname },
+            { withCredentials: true }
+          )
+          .then((res) => {
+            localStorage.setItem("token", res.data.token);
+            setUser(res.data.user || res.data.response || res.data);
+            navigate("/");
+          })
+          .catch((err) => {
+            console.error("Error:", err.response?.data || err.message);
+          });
       } catch (error) {
         console.error("Error fetching user data:", error);
       }
     },
     onError: () => console.log("Login Failed"),
-    scope: "email profile", 
+    scope: "email profile",
   });
 
-  const togglePasswordVisibility = (type) => {
-    if (type === "password") {
-      setShowPassword(!showPassword);
-    } else {
-      setShowconfirmpassword(!showconfirmpassword);
-    }
-  };
-
   return (
-    <div className="select-none ">
-      <FloatingDockDesktop
-        visibleItems={{
-          home: true,
-        }}
-        className="fixed top-15 left-[90%] "
-      />
-      <div className="bg-gradient-to-br from-[#014860] to-[#02091B] min-h-screen flex items-center justify-center p-4 font-serif ">
-        <div className="w-full max-w-md rounded-2xl p-8">
-          <div className="text-center mb-8">
-            <h2 className="text-3xl font-bold text-white mb-2">
-              Create Account
-            </h2>
-            <p className="text-sm text-gray-300">
-              Join Collab Code - Your Digital Workspace
-            </p>
-          </div>
+    <div className="bg-zinc-950 min-h-screen flex flex-col justify-center items-center p-6 font-sans text-zinc-100 select-none relative">
+      {/* Top Bar Back Link */}
+      <div className="absolute top-6 left-6 md:top-10 md:left-10">
+        <Link
+          to="/"
+          className="inline-flex items-center gap-2 text-xs font-medium text-zinc-400 hover:text-white px-3 py-1.5 rounded-lg bg-zinc-900/60 border border-zinc-800 hover:bg-zinc-800/80 transition"
+        >
+          <ArrowLeft size={14} />
+          <span>Back to Home</span>
+        </Link>
+      </div>
 
-          <form onSubmit={handleSubmit} className="space-y-6">
-            <div className="grid grid-cols-2 gap-4">
+      <div className="w-full max-w-md my-8">
+        {/* Brand header */}
+        <div className="text-center mb-8">
+          <div className="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-zinc-900 border border-zinc-800 text-white mb-4 shadow-xl shadow-black/50">
+            <Code2 size={24} />
+          </div>
+          <h2 className="text-3xl md:text-4xl font-extrabold text-white tracking-tight">
+            Create an account
+          </h2>
+          <p className="text-sm text-zinc-400 mt-1.5 font-normal">
+            Start collaborating with your team in seconds
+          </p>
+        </div>
+
+        {/* Card */}
+        <div className="bg-zinc-900/60 border border-zinc-800/80 backdrop-blur-xl rounded-2xl p-8 shadow-2xl shadow-black/80">
+          <form onSubmit={handleSubmit} className="space-y-4">
+            <div className="grid grid-cols-2 gap-3">
               <div>
-                <Input
+                <label
+                  htmlFor="firstname"
+                  className="block text-xs font-bold uppercase tracking-wider text-zinc-300 mb-2"
+                >
+                  First Name
+                </label>
+                <input
                   id="firstname"
                   type="text"
-                  placeholder="First Name"
+                  placeholder="Alex"
                   value={formData.firstname}
                   onChange={handleInputChange}
-                  className="bg-[#02091B] border-[#00BEDE] text-white"
+                  className="w-full bg-zinc-950/80 border border-zinc-800 rounded-xl px-4 py-2.5 text-sm text-zinc-100 placeholder:text-zinc-500 focus:outline-none focus:border-zinc-500 focus:ring-1 focus:ring-zinc-500 transition font-normal"
                   required
                 />
               </div>
               <div>
-                <Input
+                <label
+                  htmlFor="lastname"
+                  className="block text-xs font-bold uppercase tracking-wider text-zinc-300 mb-2"
+                >
+                  Last Name
+                </label>
+                <input
                   id="lastname"
                   type="text"
-                  placeholder="Last Name"
+                  placeholder="Smith"
                   value={formData.lastname}
                   onChange={handleInputChange}
-                  className="bg-[#02091B] border-[#00BEDE] text-white"
-                  required
+                  className="w-full bg-zinc-950/80 border border-zinc-800 rounded-xl px-4 py-2.5 text-sm text-zinc-100 placeholder:text-zinc-500 focus:outline-none focus:border-zinc-500 focus:ring-1 focus:ring-zinc-500 transition font-normal"
                 />
               </div>
             </div>
 
-            <Input
-              id="email"
-              type="email"
-              placeholder="Email Address"
-              value={formData.email}
-              onChange={handleInputChange}
-              className="bg-[#02091B] border-[#00BEDE] text-white"
-              required
-            />
-
-            <div className="relative">
-              <Input
-                id="password"
-                type={showPassword ? "text" : "password"}
-                placeholder="Your Password"
-                value={formData.password}
+            <div>
+              <label
+                htmlFor="email"
+                className="block text-xs font-bold uppercase tracking-wider text-zinc-300 mb-2"
+              >
+                Email Address
+              </label>
+              <input
+                id="email"
+                type="email"
+                placeholder="name@example.com"
+                value={formData.email}
                 onChange={handleInputChange}
-                className="bg-[#02091B] border-[#00BEDE] text-white pr-12"
+                className="w-full bg-zinc-950/80 border border-zinc-800 rounded-xl px-4 py-2.5 text-sm text-zinc-100 placeholder:text-zinc-500 focus:outline-none focus:border-zinc-500 focus:ring-1 focus:ring-zinc-500 transition font-normal"
                 required
               />
-              <button
-                type="button"
-                onClick={() => togglePasswordVisibility("password")}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-white"
-              >
-                {showPassword ? <FaEyeSlash /> : <FaEye />}
-              </button>
             </div>
 
-            <div className="relative">
-              <Input
-                id="confirmpassword"
-                type={showconfirmpassword ? "text" : "password"}
-                placeholder="Confirm Password"
-                value={formData.confirmpassword}
-                onChange={handleInputChange}
-                className="bg-[#02091B] border-[#00BEDE] text-white pr-12"
-                required
-              />
-              <button
-                type="button"
-                onClick={() => togglePasswordVisibility("confirmpassword")}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-white"
+            <div>
+              <label
+                htmlFor="password"
+                className="block text-xs font-bold uppercase tracking-wider text-zinc-300 mb-2"
               >
-                {showconfirmpassword ? <FaEyeSlash /> : <FaEye />}
-              </button>
+                Password
+              </label>
+              <div className="relative">
+                <input
+                  id="password"
+                  type={showPassword ? "text" : "password"}
+                  placeholder="••••••••"
+                  value={formData.password}
+                  onChange={handleInputChange}
+                  className="w-full bg-zinc-950/80 border border-zinc-800 rounded-xl px-4 py-2.5 text-sm text-zinc-100 placeholder:text-zinc-500 focus:outline-none focus:border-zinc-500 focus:ring-1 focus:ring-zinc-500 transition pr-10 font-normal"
+                  required
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword(!showPassword)}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-zinc-200 transition"
+                >
+                  {showPassword ? <FaEyeSlash size={16} /> : <FaEye size={16} />}
+                </button>
+              </div>
             </div>
+
+            <div>
+              <label
+                htmlFor="confirmpassword"
+                className="block text-xs font-bold uppercase tracking-wider text-zinc-300 mb-2"
+              >
+                Confirm Password
+              </label>
+              <div className="relative">
+                <input
+                  id="confirmpassword"
+                  type={showconfirmpassword ? "text" : "password"}
+                  placeholder="••••••••"
+                  value={formData.confirmpassword}
+                  onChange={handleInputChange}
+                  className="w-full bg-zinc-950/80 border border-zinc-800 rounded-xl px-4 py-2.5 text-sm text-zinc-100 placeholder:text-zinc-500 focus:outline-none focus:border-zinc-500 focus:ring-1 focus:ring-zinc-500 transition pr-10 font-normal"
+                  required
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowconfirmpassword(!showconfirmpassword)}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-zinc-200 transition"
+                >
+                  {showconfirmpassword ? <FaEyeSlash size={16} /> : <FaEye size={16} />}
+                </button>
+              </div>
+            </div>
+
+            {errorMessage && (
+              <div className="p-3 text-xs font-semibold text-red-300 bg-red-950/40 border border-red-800/60 rounded-xl text-center">
+                {errorMessage}
+              </div>
+            )}
 
             <button
               type="submit"
-              className="w-full bg-[#00607A] hover:bg-[#004052] text-white py-3 rounded-lg transition-colors duration-300 font-semibold"
+              className="w-full bg-white hover:bg-zinc-100 text-zinc-950 py-3 rounded-xl font-bold text-sm tracking-tight transition-all duration-200 active:scale-[0.99] shadow-lg shadow-white/10 mt-2 cursor-pointer"
             >
               Create Account
             </button>
 
             <div className="flex items-center my-4">
-              <div className="flex-grow border-t border-gray-600"></div>
-              <span className="px-4 text-gray-400 text-sm">or</span>
-              <div className="flex-grow border-t border-gray-600"></div>
+              <div className="flex-grow border-t border-zinc-800"></div>
+              <span className="px-3 text-zinc-500 text-xs font-medium">or continue with</span>
+              <div className="flex-grow border-t border-zinc-800"></div>
             </div>
 
             <button
               type="button"
               onClick={handleGoogleSignIn}
-              className="w-full bg-[#00607A] hover:bg-[#004052]  text-white py-3 rounded-lg transition-colors duration-300 font-semibold flex items-center justify-center"
+              className="w-full bg-zinc-950 hover:bg-zinc-800/70 border border-zinc-800 text-zinc-200 py-2.5 rounded-xl text-sm font-semibold transition flex items-center justify-center gap-2 active:scale-[0.99] cursor-pointer"
             >
-              <FaGoogle className="mr-2" /> Continue with Google
+              <FaGoogle size={14} />
+              <span>Google</span>
             </button>
           </form>
 
-          <div className="text-center text-sm text-gray-300 mt-6">
+          <div className="text-center text-xs text-zinc-400 mt-6 font-normal">
             Already have an account?{" "}
-            <a href="/login" className="text-[#00BEDE] hover:underline">
-              Log In
-            </a>
+            <Link to="/login" className="text-white font-bold hover:underline">
+              Sign in
+            </Link>
           </div>
         </div>
       </div>

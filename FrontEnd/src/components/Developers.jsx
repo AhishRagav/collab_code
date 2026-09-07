@@ -2,7 +2,9 @@
 // Import animation, icons and reusable UI components
 import { IconArrowLeft, IconArrowRight } from "@tabler/icons-react";
 import { motion, AnimatePresence } from "framer-motion";
-import { CustomImage } from "./CustomImage"; // Using your CustomImage component
+import { Link } from "react-router-dom";
+import { ArrowLeft } from "lucide-react";
+import { CustomImage } from "./CustomImage";
 import { useEffect, useState } from "react";
 import FloatingDockDesktop from "./FloatingDockDesktop";
 
@@ -10,34 +12,33 @@ export const Developers = ({ autoplay = false }) => {
   const [active, setActive] = useState(0);
   const testimonials = [
     {
+      name: "Ahish Ragav",
+      designation: "Full-Stack Architect & Core Lead",
       quote:
-        "The attention to detail and innovative features have completely transformed our workflow. This is exactly what we've been looking for.",
-      name: "Revanth Kurapati",
-      designation: "Member of GDG IIIT LUCKNOW",
-      src: "https://images.unsplash.com/photo-1623582854588-d60de57fa33f?q=80&w=3540&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
+        "Architecting real-time collaboration with scalable protocols and intuitive interfaces to empower developers worldwide.",
+      src: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?q=80&w=3540&auto=format&fit=crop",
     },
     {
+      name: "Sai Vikas Suthapalli",
+      designation: "Platform & Real-Time Systems Engineer",
       quote:
-        "Implementation was seamless and the results exceeded our expectations. The platform's flexibility is remarkable.",
-      name: "Purna Tadikonda",
-      designation: "Member of AXIOS IIIT LUCKNOW",
-      src: "https://images.unsplash.com/photo-1438761681033-6461ffad8d80?q=80&w=3540&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
+        "Building ultra-low latency synchronization and in-browser execution environments for seamless developer workflows.",
+      src: "/sai_vikas_suthapalli.jpg",
     },
     {
+      name: "Vishwanth Bobba",
+      designation: "Backend & Systems Infrastructure Engineer",
       quote:
-        "This solution has significantly improved our team's productivity. The intuitive interface makes complex tasks simple.",
-      name: "Srinidhi Kukkudapu",
-      designation: "Memeber of Women in Tech IIIT LUCKNOW",
-      src: "https://images.unsplash.com/photo-1623582854588-d60de57fa33f?q=80&w=3540&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
+        "Engineering resilient distributed backend systems, secure session lifecycles, and high-throughput communication pipelines.",
+      src: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?q=80&w=3540&auto=format&fit=crop",
     },
     {
+      name: "Sri Charan",
+      designation: "Frontend & WebContainer Systems Engineer",
       quote:
-        "Outstanding support and robust features. It's rare to find a product that delivers on all its promises.",
-      name: "Siddharth Paladi",
-      designation: "Sophomore at IIIT LUCKNOW",
-      src: "https://images.unsplash.com/photo-1636041293178-808a6762ab39?q=80&w=3464&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
+        "Crafting fluid, minimalist interfaces with WebContainer virtualization that turn the browser into a high-performance IDE.",
+      src: "/sri_charan.jpg",
     },
-
   ];
 
   const handleNext = () => {
@@ -53,7 +54,7 @@ export const Developers = ({ autoplay = false }) => {
   };
 
   const randomRotateY = () => {
-    return Math.floor(Math.random() * 21) - 10;
+    return Math.floor(Math.random() * 11) - 5;
   };
 
   useEffect(() => {
@@ -64,126 +65,173 @@ export const Developers = ({ autoplay = false }) => {
   }, [autoplay]);
 
   return (
-    <div>
-      <div className="bg-[#02192D] h-screen select-none">
-        <div className=" max-w-sm md:max-w-4xl mx-auto antialiased font-sans px-4 md:px-8 lg:px-12 py-30">
-          <div className="relative grid grid-cols-1 md:grid-cols-2 gap-20">
-            <div>
-              <div className="relative h-80 w-full">
-                <AnimatePresence>
-                  {testimonials.map((testimonial, index) => (
-                    <motion.div
-                      key={testimonial.src}
-                      initial={{
-                        opacity: 0,
-                        scale: 0.9,
-                        z: -100,
-                        rotate: randomRotateY(),
-                      }}
-                      animate={{
-                        opacity: isActive(index) ? 1 : 0.7,
-                        scale: isActive(index) ? 1 : 0.95,
-                        z: isActive(index) ? 0 : -100,
-                        rotate: isActive(index) ? 0 : randomRotateY(),
-                        zIndex: isActive(index)
-                          ? 999
-                          : testimonials.length + 2 - index,
-                        y: isActive(index) ? [0, -80, 0] : 0,
-                      }}
-                      exit={{
-                        opacity: 0,
-                        scale: 0.9,
-                        z: 100,
-                        rotate: randomRotateY(),
-                      }}
-                      transition={{
-                        duration: 0.4,
-                        ease: "easeInOut",
-                      }}
-                      className="absolute inset-0 origin-bottom">
-                      <CustomImage
-                        src={testimonial.src}
-                        alt={testimonial.name}
-                        width={300}
-                        height={300}
-                        draggable={false}
-                        className="h-full w-full rounded-3xl"
-                        objectFit="cover"
-                        objectPosition="center"
-                      />
-                    </motion.div>
-                  ))}
-                </AnimatePresence>
-              </div>
+    <div className="bg-zinc-950 min-h-screen select-none font-sans text-zinc-100 flex flex-col justify-between relative overflow-x-hidden pb-28 md:pb-32">
+      {/* Ambient background illumination */}
+      <div className="absolute top-0 inset-x-0 h-96 bg-gradient-to-b from-zinc-800/15 via-zinc-900/10 to-transparent pointer-events-none" />
+      <div className="absolute top-1/3 left-1/2 -translate-x-1/2 w-96 h-96 bg-indigo-500/5 rounded-full blur-3xl pointer-events-none" />
+
+      {/* Top Bar Back Link */}
+      <div className="absolute top-6 left-6 md:top-8 md:left-8 z-30">
+        <Link
+          to="/"
+          className="inline-flex items-center gap-2 text-xs font-medium text-zinc-400 hover:text-white px-3 py-1.5 rounded-lg bg-zinc-900/60 border border-zinc-800 hover:bg-zinc-800/80 transition"
+        >
+          <ArrowLeft size={14} />
+          <span>Back to Home</span>
+        </Link>
+      </div>
+
+      <div className="max-w-4xl mx-auto w-full antialiased px-6 pt-14 pb-32 md:pt-16 md:pb-40 relative z-10 flex flex-col justify-center flex-1">
+        {/* Header Tag */}
+        <div className="text-center mb-10 md:mb-12">
+          <span className="inline-block px-4 py-1.5 text-xs font-bold tracking-wider uppercase text-zinc-300 bg-zinc-900/90 border border-zinc-700/80 rounded-full mb-4 shadow-md">
+            Core Engineering Team
+          </span>
+          <h2 className="text-3xl md:text-5xl font-extrabold tracking-tight text-white leading-tight">
+            Built by Developers, for Developers
+          </h2>
+        </div>
+
+        <div className="relative grid grid-cols-1 md:grid-cols-2 gap-12 md:gap-16 items-center bg-zinc-900/50 border border-zinc-800/80 rounded-2xl p-8 md:p-12 shadow-2xl backdrop-blur-xl">
+          <div>
+            <div className="relative h-72 md:h-80 w-full">
+              <AnimatePresence>
+                {testimonials.map((testimonial, index) => (
+                  <motion.div
+                    key={testimonial.name}
+                    initial={{
+                      opacity: 0,
+                      scale: 0.9,
+                      z: -100,
+                      rotate: randomRotateY(),
+                    }}
+                    animate={{
+                      opacity: isActive(index) ? 1 : 0.4,
+                      scale: isActive(index) ? 1 : 0.95,
+                      z: isActive(index) ? 0 : -100,
+                      rotate: isActive(index) ? 0 : randomRotateY(),
+                      zIndex: isActive(index)
+                        ? 999
+                        : testimonials.length + 2 - index,
+                      y: isActive(index) ? [0, -40, 0] : 0,
+                    }}
+                    exit={{
+                      opacity: 0,
+                      scale: 0.9,
+                      z: 100,
+                      rotate: randomRotateY(),
+                    }}
+                    transition={{
+                      duration: 0.4,
+                      ease: "easeInOut",
+                    }}
+                    className="absolute inset-0 origin-bottom"
+                  >
+                    <CustomImage
+                      src={testimonial.src}
+                      alt={testimonial.name}
+                      width={320}
+                      height={320}
+                      draggable={false}
+                      className="h-full w-full rounded-2xl border border-zinc-700/60 shadow-xl"
+                      objectFit="cover"
+                      objectPosition="center"
+                    />
+                  </motion.div>
+                ))}
+              </AnimatePresence>
             </div>
-            <div className="flex justify-between flex-col py-4">
-              <motion.div
-                key={active}
-                initial={{
-                  y: 20,
-                  opacity: 0,
-                }}
-                animate={{
-                  y: 0,
-                  opacity: 1,
-                }}
-                exit={{
-                  y: -20,
-                  opacity: 0,
-                }}
-                transition={{
-                  duration: 0.2,
-                  ease: "easeInOut",
-                }}>
-                <h3 className="text-2xl font-bold dark:text-white text-white">
-                  {testimonials[active].name}
-                </h3>
-                <p className="text-sm text-gray-500 dark:text-neutral-500">
-                  {testimonials[active].designation}
-                </p>
-                <motion.p className="text-lg text-gray-500 mt-8 dark:text-neutral-300">
-                  {testimonials[active].quote.split(" ").map((word, index) => (
-                    <motion.span
-                      key={index}
-                      initial={{
-                        filter: "blur(10px)",
-                        opacity: 0,
-                        y: 5,
-                      }}
-                      animate={{
-                        filter: "blur(0px)",
-                        opacity: 1,
-                        y: 0,
-                      }}
-                      transition={{
-                        duration: 0.2,
-                        ease: "easeInOut",
-                        delay: 0.02 * index,
-                      }}
-                      className="inline-block">
-                      {word}&nbsp;
-                    </motion.span>
-                  ))}
-                </motion.p>
-              </motion.div>
-              <div className="flex gap-4 pt-12 md:pt-0">
+          </div>
+
+          <div className="flex justify-between flex-col h-full min-h-[220px]">
+            <motion.div
+              key={active}
+              initial={{
+                y: 15,
+                opacity: 0,
+              }}
+              animate={{
+                y: 0,
+                opacity: 1,
+              }}
+              exit={{
+                y: -15,
+                opacity: 0,
+              }}
+              transition={{
+                duration: 0.25,
+                ease: "easeInOut",
+              }}
+            >
+              <h3 className="text-2xl md:text-3xl font-extrabold text-white tracking-tight">
+                {testimonials[active].name}
+              </h3>
+              <p className="text-xs md:text-sm font-bold text-indigo-400 mt-1.5 tracking-wide uppercase">
+                {testimonials[active].designation}
+              </p>
+              <motion.p className="text-base md:text-lg text-zinc-200 mt-6 leading-relaxed font-normal">
+                {testimonials[active].quote.split(" ").map((word, index) => (
+                  <motion.span
+                    key={index}
+                    initial={{
+                      filter: "blur(6px)",
+                      opacity: 0,
+                      y: 4,
+                    }}
+                    animate={{
+                      filter: "blur(0px)",
+                      opacity: 1,
+                      y: 0,
+                    }}
+                    transition={{
+                      duration: 0.2,
+                      ease: "easeInOut",
+                      delay: 0.015 * index,
+                    }}
+                    className="inline-block"
+                  >
+                    {word}&nbsp;
+                  </motion.span>
+                ))}
+              </motion.p>
+            </motion.div>
+
+            <div className="flex items-center justify-between pt-8 border-t border-zinc-800/80 mt-6">
+              {/* Indicator dots */}
+              <div className="flex gap-2">
+                {testimonials.map((_, idx) => (
+                  <button
+                    key={idx}
+                    onClick={() => setActive(idx)}
+                    className={`h-1.5 rounded-full transition-all duration-300 ${
+                      active === idx ? "w-6 bg-zinc-200" : "w-1.5 bg-zinc-700 hover:bg-zinc-600"
+                    }`}
+                  />
+                ))}
+              </div>
+
+              {/* Navigation arrows */}
+              <div className="flex gap-2">
                 <button
                   onClick={handlePrev}
-                  className="h-7 w-7 rounded-full bg-gray-100 hover:bg-gray-200 dark:bg-neutral-800 dark:hover:bg-neutral-700 flex items-center justify-center group/button">
-                  <IconArrowLeft
-                    className="h-5 w-5 text-black dark:text-neutral-400 group-hover/button:rotate-12 transition-transform duration-300" />
+                  className="h-8 w-8 rounded-full bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 text-zinc-300 hover:text-white flex items-center justify-center transition-colors"
+                  aria-label="Previous member"
+                >
+                  <IconArrowLeft size={16} />
                 </button>
                 <button
                   onClick={handleNext}
-                  className="h-7 w-7 rounded-full bg-gray-100 hover:bg-gray-200 dark:bg-neutral-800 dark:hover:bg-neutral-700 flex items-center justify-center group/button">
-                  <IconArrowRight
-                    className="h-5 w-5 text-black dark:text-neutral-400 group-hover/button:-rotate-12 transition-transform duration-300" />
+                  className="h-8 w-8 rounded-full bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 text-zinc-300 hover:text-white flex items-center justify-center transition-colors"
+                  aria-label="Next member"
+                >
+                  <IconArrowRight size={16} />
                 </button>
               </div>
             </div>
           </div>
         </div>
       </div>
+
       <FloatingDockDesktop
         visibleItems={{
           login: true,
@@ -191,13 +239,10 @@ export const Developers = ({ autoplay = false }) => {
           home: true,
           docs: true,
           team: true,
-          projects:true,
+          projects: true,
         }}
-        className="fixed bottom-25 left-1/2 -translate-x-1/2 "
+        className="fixed bottom-8 left-1/2 -translate-x-1/2 z-50 pointer-events-auto"
       />
     </div>
-
-
-
   );
 };

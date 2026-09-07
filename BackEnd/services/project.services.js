@@ -1,23 +1,37 @@
 import mongoose from "mongoose";
 import projectmodel from "../db/models/project_model.js";
 
-export const createaproject = async (name,description, id) => {
+export const createaproject = async (name, description, id) => {
   try {
-    if (!name ||!description|| !id) {
-      throw new Error("All fields are required");
+    if (!name || !name.trim()) {
+      return {
+        status: "error",
+        message: "Project name is required",
+      };
+    }
+    if (!id) {
+      return {
+        status: "error",
+        message: "User ID is required",
+      };
     }
 
-    const existingProject = await projectmodel.findOne({ name });
+    const trimmedName = name.trim();
+    const finalDesc = description && description.trim() ? description.trim() : "Collaborative workspace";
+
+    const existingProject = await projectmodel.findOne({ 
+      name: trimmedName.toLowerCase() 
+    });
     if (existingProject) {
       return {
         status: "error",
-        message: "Project with this name already exists",
+        message: "A project with this name already exists. Please choose another name.",
       };
     }
 
     const project = await projectmodel.create({
-      name,
-      description,
+      name: trimmedName,
+      description: finalDesc,
       users: [id],
     });
 
@@ -27,6 +41,12 @@ export const createaproject = async (name,description, id) => {
     };
   } catch (err) {
     console.error("Error in createaproject:", err.message);
+    if (err.code === 11000) {
+      return {
+        status: "error",
+        message: "A project with this name already exists. Please choose another name.",
+      };
+    }
     return {
       status: "error",
       message: err.message,
@@ -162,3 +182,55 @@ export const getproject_ = async (projectid) => {
     }
   }
 }
+
+export const deleteProject = async (projectId, userId) => {
+  try {
+    if (!projectId) {
+      return { status: "error", message: "Project ID is required" };
+    }
+    if (!mongoose.Types.ObjectId.isValid(projectId)) {
+      return { status: "error", message: "Invalid project ID format" };
+    }
+    if (!userId) {
+      return { status: "error", message: "User ID is required" };
+    }
+
+    // Verify project exists and user is a member of the project
+    const project = await projectmodel.findOne({
+      _id: projectId,
+      users: userId,
+    });
+
+    if (!project) {
+      return {
+        status: "error",
+        message: "Project not found or you are not authorized to delete this project",
+      };
+    }
+
+    // Delete the project
+    await projectmodel.findByIdAndDelete(projectId);
+
+    // Clean up associated chats
+    try {
+      const chatmodel = (await import("../db/models/chat_model.js")).default;
+      if (chatmodel) {
+        await chatmodel.deleteMany({ project: projectId });
+      }
+    } catch (chatErr) {
+      console.warn("Could not delete project chats:", chatErr.message);
+    }
+
+    return {
+      status: "success",
+      message: "Project deleted successfully",
+      projectId,
+    };
+  } catch (error) {
+    console.error("Error in deleteProject service:", error.message);
+    return {
+      status: "error",
+      message: error.message,
+    };
+  }
+};

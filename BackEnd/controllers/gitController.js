@@ -1,4 +1,10 @@
-import nodegit from "nodegit";
+let nodegit = null;
+try {
+  const nodegitModule = await import("nodegit");
+  nodegit = nodegitModule.default || nodegitModule;
+} catch (e) {
+  // nodegit native binary not available on this platform/node version
+}
 import fs from "fs";
 import path from "path";
 import { fileURLToPath } from "url";
@@ -11,6 +17,9 @@ const __dirname = path.dirname(__filename);
  * Initializes a Git repository for the given project.
  */
 export const initRepo = async (req, res) => {
+  if (!nodegit) {
+    return res.status(501).json({ success: false, message: "Git integration is not available on this platform." });
+  }
   try {
     const { projectName } = req.body;
     // Define the project directory where code lives
@@ -41,6 +50,9 @@ export const initRepo = async (req, res) => {
  * Also returns the list of files that were committed (if a commit was created).
  */
 export const commitChanges = async (req, res) => {
+  if (!nodegit) {
+    return res.status(501).json({ success: false, message: "Git integration is not available on this platform." });
+  }
   try {
     const { projectName, commitMessage, authorName, authorEmail } = req.body;
     const projectPath = path.join(__dirname, "../../projects", projectName);
@@ -115,6 +127,9 @@ export const commitChanges = async (req, res) => {
  * Includes both the author and committer details.
  */
 export const getLogs = async (req, res) => {
+  if (!nodegit) {
+    return res.status(501).json({ success: false, message: "Git integration is not available on this platform." });
+  }
   try {
     const { projectName } = req.query;
     const projectPath = path.join(__dirname, "../../projects", projectName);
@@ -166,6 +181,9 @@ export const getLogs = async (req, res) => {
  * Uses GitHub credentials from the request body or environment variables.
  */
 export const pushChanges = async (req, res) => {
+  if (!nodegit) {
+    return res.status(501).json({ success: false, message: "Git integration is not available on this platform." });
+  }
   try {
     const { projectName, remoteUrl, githubUsername, githubToken } = req.body;
 

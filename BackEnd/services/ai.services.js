@@ -1,3 +1,4 @@
+import "dotenv/config";
 import { GoogleGenerativeAI } from "@google/generative-ai";
 const SYSTEM_INSTRUCTION = `You are an expert MERN stack developer with 10 years of experience. Your responses should reflect the following characteristics and principles:
 
@@ -131,17 +132,39 @@ Project.jsx:134 Error processing message: SyntaxError: Expected ',' or '}' after
     at Socket2.handleIncomingMessage
 `
 
-const genAI = new GoogleGenerativeAI(process.env.GOOGLE_AI_KEY);
-const model = genAI.getGenerativeModel({
-    model: "gemini-1.5-flash",
-    generationConfig: {
-        responseMimeType: "application/json",
-        temperature: 0.4,
-    },
-    systemInstruction: SYSTEM_INSTRUCTION
-});
-
 export const generateResult = async (prompt) => {
-    const result = await model.generateContent(prompt);
-    return result.response.text();
-}
+    const apiKey = process.env.GOOGLE_AI_KEY;
+    if (!apiKey) {
+        throw new Error("GOOGLE_AI_KEY is not configured in BackEnd/.env");
+    }
+    const genAI = new GoogleGenerativeAI(apiKey);
+
+    const candidateModels = [
+        process.env.GEMINI_MODEL,
+        "gemini-3.6-flash",
+        "gemini-3.5-flash",
+        "gemini-flash-latest"
+    ].filter(Boolean);
+
+    let lastError = null;
+
+    for (const modelName of candidateModels) {
+        try {
+            const model = genAI.getGenerativeModel({
+                model: modelName,
+                generationConfig: {
+                    responseMimeType: "application/json",
+                    temperature: 0.4,
+                },
+                systemInstruction: SYSTEM_INSTRUCTION
+            });
+            const result = await model.generateContent(prompt);
+            return result.response.text();
+        } catch (err) {
+            console.warn(`[AI Services] Model ${modelName} attempt failed:`, err.message);
+            lastError = err;
+        }
+    }
+
+    throw lastError || new Error("All candidate Gemini models failed to generate content.");
+};

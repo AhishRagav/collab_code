@@ -21,6 +21,7 @@ const App = () => {
         <Routes>
           <Route path="/" element={<Lamp />} />
           <Route path="/developers" element={<Developers />} />
+          <Route path="/team" element={<Developers />} />
           <Route path="/login" element={<Login />} />
           <Route path="/signup" element={<Signup />} />
           <Route path="/projects" element={<HoverEffect />} />

@@ -1,6 +1,7 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { motion } from 'framer-motion';
-import { LampContainer } from './Lamp';
+import { Link } from 'react-router-dom';
+import { ArrowLeft } from 'lucide-react';
 import FloatingDockDesktop from './FloatingDockDesktop';
 
 const DocumentationPage = () => {
@@ -200,19 +201,63 @@ const DocumentationPage = () => {
     ];
 
     const [activeSection, setActiveSection] = useState(sections[0].id);
+    const isClickScrolling = useRef(false);
+
+    useEffect(() => {
+        const handleScroll = () => {
+            if (isClickScrolling.current) return;
+
+            const headerOffset = 140;
+            let currentSectionId = sections[0].id;
+
+            // When scrolled near the very bottom of the page, activate the last section
+            const isNearBottom =
+                window.innerHeight + window.scrollY >=
+                document.documentElement.scrollHeight - 70;
+
+            if (isNearBottom) {
+                currentSectionId = sections[sections.length - 1].id;
+            } else {
+                for (let i = 0; i < sections.length; i++) {
+                    const el = document.getElementById(sections[i].id);
+                    if (el) {
+                        const rect = el.getBoundingClientRect();
+                        if (rect.top <= headerOffset) {
+                            currentSectionId = sections[i].id;
+                        }
+                    }
+                }
+            }
+
+            setActiveSection(currentSectionId);
+        };
+
+        window.addEventListener('scroll', handleScroll, { passive: true });
+        handleScroll();
+
+        return () => window.removeEventListener('scroll', handleScroll);
+    }, [sections]);
 
     const scrollToSection = (sectionId) => {
         setActiveSection(sectionId);
+        isClickScrolling.current = true;
         const element = document.getElementById(sectionId);
         if (element) {
-            element.scrollIntoView({ behavior: 'smooth' });
+            const headerOffset = 110;
+            const elementPosition = element.getBoundingClientRect().top;
+            const offsetPosition = elementPosition + window.pageYOffset - headerOffset;
+            window.scrollTo({
+                top: offsetPosition,
+                behavior: 'smooth'
+            });
         }
+        setTimeout(() => {
+            isClickScrolling.current = false;
+        }, 800);
     };
 
     return (
-        <div className="min-h-screen font-serif bg-gradient-to-br from-[#02091B] to-[#014860] text-white overflow-hidden">
-
-
+        <div className="min-h-screen font-sans bg-zinc-950 text-zinc-100 selection:bg-zinc-800 selection:text-white pb-32">
             {/* Floating dock */}
             <FloatingDockDesktop
                 visibleItems={{
@@ -226,97 +271,129 @@ const DocumentationPage = () => {
                 className="fixed bottom-8 left-1/2 -translate-x-1/2 z-50"
             />
 
-            {/* Header with lamp effect - Adjusted positioning */}
-            <div className="relative h-screen">
-    <LampContainer className="h-full">
-        <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 1 }}
-            className="z-50 flex flex-col items-center px-5 absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2"
-        >
-            <motion.h1
-                initial={{ opacity: 0.5, y: 100 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                transition={{
-                    delay: 0.3,
-                    duration: 0.8,
-                    ease: "easeInOut",
-                }}
-                className="bg-gradient-to-br from-slate-100 to-cyan-200 py-4 bg-clip-text text-center text-4xl font-medium tracking-tighter text-transparent md:text-6xl whitespace-nowrap"
-            >
-                Collab Code
-                <br />
-                <span className="text-2xl md:text-4xl">Documentation</span>
-            </motion.h1>
-        </motion.div>
-    </LampContainer>
-</div>
-
-            <div className="container mx-auto px-4 relative">
-                {/* Navigation sidebar */}
-                <div className="lg:flex gap-8">
-                    <div className="w-full lg:w-64 lg:sticky lg:top-8 h-fit mb-8">
-                        <motion.div
-                            initial={{ opacity: 0, x: -20 }}
-                            animate={{ opacity: 1, x: 0 }}
-                            transition={{ duration: 0.5 }}
-                            className="bg-[#031A2B]/60 p-4 rounded-lg backdrop-blur-sm border border-cyan-800/30"
+            {/* Header */}
+            <div className="border-b border-zinc-800/80 bg-zinc-950/80 backdrop-blur-md sticky top-0 z-40">
+                <div className="max-w-6xl mx-auto px-6 py-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
+                    <div className="flex items-center gap-3.5">
+                        <Link
+                            to="/"
+                            className="p-2 rounded-xl bg-zinc-900 border border-zinc-800 text-zinc-400 hover:text-white hover:border-zinc-700 transition"
+                            title="Back to Home"
                         >
-                            <h2 className="text-xl font-bold mb-4 text-cyan-300">Contents</h2>
-                            <ul className="space-y-2">
-                                {sections.map((section) => (
-                                    <li key={section.id}>
-                                        <button
-                                            onClick={() => scrollToSection(section.id)}
-                                            className={`text-left w-full py-1 px-2 rounded transition-colors ${activeSection === section.id
-                                                    ? "bg-cyan-700/30 text-cyan-200"
-                                                    : "hover:bg-[#031E34] text-slate-300"
+                            <ArrowLeft size={16} />
+                        </Link>
+                        <div>
+                            <div className="flex items-center gap-2 text-xs font-mono text-zinc-400 mb-0.5">
+                                <span className="font-bold text-zinc-300">CollabCode</span>
+                                <span>/</span>
+                                <span className="text-zinc-400">Documentation</span>
+                            </div>
+                            <h1 className="text-xl md:text-3xl font-extrabold tracking-tight text-white">
+                                Technical Documentation & Guide
+                            </h1>
+                        </div>
+                    </div>
+                    <div className="flex items-center gap-2.5 text-xs text-zinc-400">
+                        <span className="px-3 py-1 rounded-full bg-zinc-900 border border-zinc-800 font-mono font-bold text-emerald-400">
+                            v1.0.0
+                        </span>
+                        <span className="px-3 py-1 rounded-full bg-zinc-900 border border-zinc-800 font-semibold text-zinc-300">
+                            MERN + Gemini AI
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+            <div className="max-w-6xl mx-auto px-6 pt-10 relative">
+                <div className="lg:flex gap-10">
+                    {/* Navigation sidebar */}
+                    <div className="w-full lg:w-64 lg:sticky lg:top-28 h-fit mb-8 shrink-0">
+                        <div className="bg-zinc-900/60 p-4 rounded-xl border border-zinc-800/80 backdrop-blur-sm">
+                            <h2 className="text-xs font-bold uppercase tracking-wider text-zinc-300 mb-3 px-2">
+                                Table of Contents
+                            </h2>
+                            <ul className="space-y-1 relative">
+                                {sections.map((section) => {
+                                    const isActive = activeSection === section.id;
+                                    return (
+                                        <li key={section.id} className="relative">
+                                            {isActive && (
+                                                <motion.div
+                                                    layoutId="activeSectionPill"
+                                                    className="absolute inset-0 bg-zinc-800/90 border border-zinc-700/80 rounded-lg shadow-sm"
+                                                    transition={{
+                                                        type: "spring",
+                                                        stiffness: 350,
+                                                        damping: 30,
+                                                    }}
+                                                />
+                                            )}
+                                            <button
+                                                onClick={() => scrollToSection(section.id)}
+                                                className={`relative z-10 text-left w-full py-2 px-3 rounded-lg text-sm cursor-pointer flex items-center justify-between group transition-colors duration-200 ${
+                                                    isActive
+                                                        ? "text-white font-bold"
+                                                        : "text-zinc-400 hover:text-white hover:bg-zinc-800/30 font-medium"
                                                 }`}
-                                        >
-                                            {section.title}
-                                        </button>
-                                    </li>
-                                ))}
+                                            >
+                                                <span className="truncate">{section.title}</span>
+                                                {isActive && (
+                                                    <motion.span
+                                                        layoutId="activeDot"
+                                                        className="w-1.5 h-1.5 rounded-full bg-emerald-400 shrink-0 shadow-sm shadow-emerald-400/60"
+                                                        transition={{
+                                                            type: "spring",
+                                                            stiffness: 350,
+                                                            damping: 30,
+                                                        }}
+                                                    />
+                                                )}
+                                            </button>
+                                        </li>
+                                    );
+                                })}
                             </ul>
-                        </motion.div>
+                        </div>
                     </div>
 
                     {/* Content */}
-                    <div className="flex-1">
-                        {sections.map((section, index) => (
+                    <div className="flex-1 min-w-0">
+                        {sections.map((section) => (
                             <motion.section
                                 key={section.id}
                                 id={section.id}
-                                initial={{ opacity: 0, y: 20 }}
+                                initial={{ opacity: 0, y: 15 }}
                                 whileInView={{ opacity: 1, y: 0 }}
-                                transition={{ duration: 0.7 }}
-                                className="mb-16"
+                                viewport={{ once: true, margin: "-50px" }}
+                                transition={{ duration: 0.4 }}
+                                className="mb-14 scroll-mt-28"
                             >
-                                <motion.div
-                                    initial={{ width: 0 }}
-                                    whileInView={{ width: "100%" }}
-                                    transition={{ duration: 1 }}
-                                    className="h-0.5 bg-gradient-to-r from-cyan-600 via-cyan-400 to-transparent mb-4"
-                                />
-
-                                <h2 className="text-3xl font-bold mb-6 text-cyan-300">{section.title}</h2>
+                                <div className="border-b border-zinc-800/80 pb-3 mb-5">
+                                    <h2 className="text-2xl md:text-3xl font-bold tracking-tight text-white">
+                                        {section.title}
+                                    </h2>
+                                </div>
 
                                 {section.content && !Array.isArray(section.content) && (
-                                    <p className="text-slate-300 mb-6 leading-relaxed">{section.content}</p>
+                                    <p className="text-zinc-300 leading-relaxed mb-6 text-sm md:text-base">
+                                        {section.content}
+                                    </p>
                                 )}
 
                                 {section.content && Array.isArray(section.content) && (
-                                    <ul className="list-disc list-inside space-y-2 mb-6">
+                                    <ul className="space-y-2 mb-6">
                                         {section.content.map((item, i) => (
-                                            <li key={i} className="text-slate-300">{item}</li>
+                                            <li key={i} className="flex items-start gap-2.5 text-zinc-300 text-sm md:text-base">
+                                                <span className="w-1.5 h-1.5 rounded-full bg-zinc-500 mt-2 shrink-0" />
+                                                <span>{item}</span>
+                                            </li>
                                         ))}
                                     </ul>
                                 )}
 
                                 {section.codeBlock && (
-                                    <div className="bg-[#031E34] rounded-lg p-4 mb-6 overflow-x-auto">
-                                        <pre className="text-slate-300 font-mono text-sm">
+                                    <div className="bg-zinc-900/80 rounded-xl p-4 mb-6 border border-zinc-800/80 overflow-x-auto">
+                                        <pre className="text-zinc-300 font-mono text-xs leading-relaxed">
                                             {section.codeBlock}
                                         </pre>
                                     </div>
@@ -324,21 +401,32 @@ const DocumentationPage = () => {
 
                                 {section.tables && section.tables.map((table, i) => (
                                     <div key={i} className="mb-8">
-                                        <h3 className="text-xl font-semibold mb-3 text-cyan-200">{table.title}</h3>
-                                        <div className="overflow-x-auto">
-                                            <table className="w-full border-collapse mb-6">
+                                        <h3 className="text-base font-medium mb-3 text-zinc-200">
+                                            {table.title}
+                                        </h3>
+                                        <div className="overflow-x-auto rounded-xl border border-zinc-800 bg-zinc-900/40">
+                                            <table className="w-full border-collapse text-left text-sm">
                                                 <thead>
-                                                    <tr className="bg-[#031E34] border-b border-cyan-800/50">
+                                                    <tr className="bg-zinc-900/80 border-b border-zinc-800 text-xs uppercase tracking-wider text-zinc-400">
                                                         {table.headers.map((header, j) => (
-                                                            <th key={j} className="p-3 text-left text-cyan-400">{header}</th>
+                                                            <th key={j} className="py-3 px-4 font-semibold">
+                                                                {header}
+                                                            </th>
                                                         ))}
                                                     </tr>
                                                 </thead>
-                                                <tbody>
+                                                <tbody className="divide-y divide-zinc-800/50">
                                                     {table.rows.map((row, j) => (
-                                                        <tr key={j} className="border-b border-cyan-900/30 hover:bg-[#031E34]/50">
+                                                        <tr key={j} className="hover:bg-zinc-900/60 transition-colors">
                                                             {row.map((cell, k) => (
-                                                                <td key={k} className="p-3 text-slate-300">{cell}</td>
+                                                                <td
+                                                                    key={k}
+                                                                    className={`py-2.5 px-4 text-xs ${
+                                                                        k === 0 ? "font-mono font-medium text-zinc-200" : "text-zinc-400"
+                                                                    }`}
+                                                                >
+                                                                    {cell}
+                                                                </td>
                                                             ))}
                                                         </tr>
                                                     ))}
@@ -350,12 +438,17 @@ const DocumentationPage = () => {
 
                                 {section.subsections && section.subsections.map((subsection, i) => (
                                     <div key={i} className="mb-6">
-                                        <h3 className="text-xl font-semibold mb-3 text-cyan-200">{subsection.title}</h3>
+                                        <h3 className="text-lg font-medium mb-3 text-zinc-200">
+                                            {subsection.title}
+                                        </h3>
 
                                         {subsection.content && Array.isArray(subsection.content) && (
-                                            <ul className="list-disc list-inside space-y-2 mb-4">
+                                            <ul className="space-y-2 mb-4">
                                                 {subsection.content.map((item, j) => (
-                                                    <li key={j} className="text-slate-300">{item}</li>
+                                                    <li key={j} className="flex items-start gap-2.5 text-zinc-300 text-sm">
+                                                        <span className="w-1.5 h-1.5 rounded-full bg-zinc-500 mt-2 shrink-0" />
+                                                        <span>{item}</span>
+                                                    </li>
                                                 ))}
                                             </ul>
                                         )}
@@ -363,33 +456,33 @@ const DocumentationPage = () => {
                                         {subsection.steps && (
                                             <ol className="space-y-4 mb-4">
                                                 {subsection.steps.map((step, j) => (
-                                                    <li key={j} className="text-slate-300">
-                                                        <div className="flex items-center space-x-2 mb-1">
-                                                            <span className="bg-cyan-600 text-white rounded-full w-6 h-6 flex items-center justify-center text-sm">
+                                                    <li key={j} className="text-zinc-300 text-sm">
+                                                        <div className="flex items-center space-x-2.5 mb-1.5">
+                                                            <span className="bg-zinc-800 border border-zinc-700 text-zinc-300 rounded-full w-5 h-5 flex items-center justify-center text-xs font-mono">
                                                                 {j + 1}
                                                             </span>
-                                                            <span className="font-medium">{step.text}</span>
+                                                            <span className="font-medium text-zinc-200">{step.text}</span>
                                                         </div>
 
                                                         {step.subtext && (
-                                                            <p className="ml-8 text-slate-400 mb-2">{step.subtext}</p>
+                                                            <p className="ml-7 text-zinc-400 text-xs mb-2">{step.subtext}</p>
                                                         )}
 
                                                         {step.code && (
-                                                            <div className="ml-8 bg-[#031E34] rounded-lg p-3 mb-3 overflow-x-auto">
-                                                                <pre className="text-slate-300 font-mono text-sm whitespace-pre-wrap">
+                                                            <div className="ml-7 bg-zinc-900/80 border border-zinc-800 rounded-lg p-3 mb-3 overflow-x-auto">
+                                                                <pre className="text-zinc-300 font-mono text-xs whitespace-pre-wrap">
                                                                     {step.code}
                                                                 </pre>
                                                             </div>
                                                         )}
 
                                                         {step.secondSubtext && (
-                                                            <p className="ml-8 text-slate-400 mb-2">{step.secondSubtext}</p>
+                                                            <p className="ml-7 text-zinc-400 text-xs mb-2">{step.secondSubtext}</p>
                                                         )}
 
                                                         {step.secondCode && (
-                                                            <div className="ml-8 bg-[#031E34] rounded-lg p-3 mb-2 overflow-x-auto">
-                                                                <pre className="text-slate-300 font-mono text-sm whitespace-pre-wrap">
+                                                            <div className="ml-7 bg-zinc-900/80 border border-zinc-800 rounded-lg p-3 mb-2 overflow-x-auto">
+                                                                <pre className="text-zinc-300 font-mono text-xs whitespace-pre-wrap">
                                                                     {step.secondCode}
                                                                 </pre>
                                                             </div>
@@ -404,17 +497,17 @@ const DocumentationPage = () => {
                                 {section.steps && (
                                     <ol className="space-y-4 mb-6">
                                         {section.steps.map((step, i) => (
-                                            <li key={i} className="text-slate-300">
-                                                <div className="flex items-center space-x-2 mb-1">
-                                                    <span className="bg-cyan-600 text-white rounded-full w-6 h-6 flex items-center justify-center text-sm">
+                                            <li key={i} className="text-zinc-300 text-sm">
+                                                <div className="flex items-center space-x-2.5 mb-1.5">
+                                                    <span className="bg-zinc-800 border border-zinc-700 text-zinc-300 rounded-full w-5 h-5 flex items-center justify-center text-xs font-mono">
                                                         {i + 1}
                                                     </span>
-                                                    <span className="font-medium">{step.text}</span>
+                                                    <span className="font-medium text-zinc-200">{step.text}</span>
                                                 </div>
 
                                                 {step.code && (
-                                                    <div className="ml-8 bg-[#031E34] rounded-lg p-3 my-2 overflow-x-auto">
-                                                        <pre className="text-slate-300 font-mono text-sm">
+                                                    <div className="ml-7 bg-zinc-900/80 border border-zinc-800 rounded-lg p-3 my-2 overflow-x-auto">
+                                                        <pre className="text-zinc-300 font-mono text-xs">
                                                             {step.code}
                                                         </pre>
                                                     </div>
@@ -429,11 +522,8 @@ const DocumentationPage = () => {
                 </div>
 
                 {/* Footer */}
-                <div className="mt-16 mb-24 pt-8 border-t border-cyan-800/30">
-                    <div className="text-center text-slate-400">
-                        <p>© 2025 Collab Code. All rights reserved.</p>
-                        <p className="mt-2">For questions or feedback, please contact us.</p>
-                    </div>
+                <div className="mt-16 pt-8 border-t border-zinc-800/80 text-center text-xs text-zinc-500">
+                    <p>© {new Date().getFullYear()} CollabCode. Minimal, Collaborative, Developer First.</p>
                 </div>
             </div>
         </div>

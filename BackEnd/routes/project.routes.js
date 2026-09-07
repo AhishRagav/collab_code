@@ -7,7 +7,8 @@ import { body } from "express-validator";
 router.post(
   "/create",
   authmiddleware.auth,
-  body("name").isString().withMessage("name must be a string"),
+  body("name").trim().notEmpty().withMessage("Project name is required"),
+  body("description").optional().isString(),
   projectcontroller.createproject
 );
 
@@ -35,4 +36,17 @@ router.get(
   authmiddleware.auth,
   projectcontroller.getproject
 );
+
+router.delete(
+  "/delete/:id",
+  authmiddleware.auth,
+  projectcontroller.deleteProject
+);
+
+router.delete(
+  "/:id",
+  authmiddleware.auth,
+  projectcontroller.deleteProject
+);
+
 export default router;

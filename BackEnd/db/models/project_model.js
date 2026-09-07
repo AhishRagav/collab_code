@@ -9,8 +9,9 @@ const  projectSchema = new mongoose.Schema({
     },
     description : {
         type : String ,
-        lowercase : true,
-        required : true,
+        lowercase : true, 
+        required : false,
+        default : "collaborative workspace",
         trim : true,
     },
      fileTree : {

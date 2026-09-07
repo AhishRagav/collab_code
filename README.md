@@ -153,6 +153,9 @@ This project is licensed under the [MIT License](LICENSE).
 
 ---
 
-## Contact
+## Team & Contributors
 
-For questions or feedback, please contact Revanth Kurapati
+- **Ahish Ragav**
+- **Sai Vikas Suthapalli**
+- **Vishwanth Bobba**
+- **Sri Charan**

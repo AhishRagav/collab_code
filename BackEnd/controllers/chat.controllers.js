@@ -62,7 +62,7 @@ export const getChatById= async(req,res)=>{
             return res.status(400).json({message:response.message});
         }
         // console.log(response);
-        return res.json(response.chats).status(200);
+        return res.status(200).json(response.chats);
     } catch (error) {
         return res.status(400).json({message:error.message});
     }

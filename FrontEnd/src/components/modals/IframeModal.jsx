@@ -48,25 +48,28 @@ const IframeModal = ({ isOpen, onClose, iframeUrl, onUrlChange }) => {
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          transition={{ duration: 0.3, ease: "easeInOut" }}
-          className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4"
+          transition={{ duration: 0.2 }}
+          className="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 flex items-center justify-center p-4 md:p-8"
           onClick={handleBackdropClick}
         >
           <motion.div
-            initial={{ scale: 0.8, opacity: 0, y: 50 }}
+            initial={{ scale: 0.95, opacity: 0, y: 15 }}
             animate={{ scale: 1, opacity: 1, y: 0 }}
-            exit={{ scale: 0.8, opacity: 0, y: 50 }}
-            transition={{ duration: 0.3, ease: "easeInOut" }}
-            className="w-[70vw] h-[70vh] bg-gray-800/95 backdrop-blur-md rounded-lg shadow-2xl border border-gray-700/50 flex flex-col overflow-hidden"
+            exit={{ scale: 0.95, opacity: 0, y: 15 }}
+            transition={{ duration: 0.2 }}
+            className="w-full max-w-5xl h-[80vh] bg-zinc-900 border border-zinc-800 rounded-2xl shadow-2xl flex flex-col overflow-hidden text-zinc-100"
             onClick={(e) => e.stopPropagation()}
           >
-            {/* Header */}
-            <div className="flex items-center justify-between p-4 bg-gray-800/70 border-b border-gray-700/50">
-              <div className="flex items-center space-x-3">
-                <div className="text-lg font-semibold text-cyan-100">
-                  Preview
+            {/* Header / Address bar */}
+            <div className="flex items-center justify-between px-5 py-3.5 bg-zinc-950/80 border-b border-zinc-800/80">
+              <div className="flex items-center gap-3 flex-1 min-w-0 pr-4">
+                <div className="flex items-center gap-1.5">
+                  <div className="w-3 h-3 rounded-full bg-zinc-700"></div>
+                  <div className="w-3 h-3 rounded-full bg-zinc-700"></div>
+                  <div className="w-3 h-3 rounded-full bg-zinc-700"></div>
                 </div>
-                <div className="flex items-center space-x-2 text-sm text-gray-400 font-mono bg-gray-700/50 px-2 py-1 rounded max-w-md">
+
+                <div className="flex items-center gap-2 text-xs text-zinc-300 font-mono bg-zinc-900 border border-zinc-800 px-3 py-1.5 rounded-xl flex-1 max-w-lg">
                   {isEditing ? (
                     <input
                       type="text"
@@ -74,42 +77,43 @@ const IframeModal = ({ isOpen, onClose, iframeUrl, onUrlChange }) => {
                       onChange={(e) => setEditableUrl(e.target.value)}
                       onKeyDown={handleUrlKeyPress}
                       onBlur={handleUrlSave}
-                      className="bg-transparent outline-none text-gray-300 flex-1 min-w-0"
+                      className="bg-transparent outline-none text-zinc-100 flex-1 min-w-0"
                       autoFocus
                     />
                   ) : (
-                    <span className="truncate">{editableUrl}</span>
+                    <span className="truncate flex-1">{editableUrl || "https://..."}</span>
                   )}
                   <button
                     onClick={isEditing ? handleUrlSave : handleUrlEdit}
-                    className="text-gray-400 hover:text-cyan-300 transition-colors"
+                    className="text-zinc-400 hover:text-white transition cursor-pointer"
                     title={isEditing ? "Save URL" : "Edit URL"}
                   >
-                    {isEditing ? <TbCheck size={16} /> : <TbEdit size={16} />}
+                    {isEditing ? <TbCheck size={14} /> : <TbEdit size={14} />}
                   </button>
                 </div>
               </div>
-              <div className="flex items-center space-x-3">
+
+              <div className="flex items-center gap-2">
                 <button
                   onClick={handleOpenInNewTab}
-                  className="p-2 text-gray-300 hover:text-cyan-300 hover:bg-gray-700/50 rounded-md transition-colors"
+                  className="p-2 text-zinc-400 hover:text-white hover:bg-zinc-800/80 rounded-xl transition cursor-pointer"
                   title="Open in new tab"
                 >
-                  <TbExternalLink size={20} />
+                  <TbExternalLink size={17} />
                 </button>
                 <button
                   onClick={onClose}
-                  className="p-2 text-gray-300 hover:text-red-300 hover:bg-gray-700/50 rounded-md transition-colors"
+                  className="p-2 text-zinc-400 hover:text-white hover:bg-zinc-800/80 rounded-xl transition cursor-pointer"
                   title="Close preview"
                 >
-                  <TbX size={20} />
+                  <TbX size={17} />
                 </button>
               </div>
             </div>
 
-            {/* Content */}
-            <div className="flex-1 p-4">
-              <div className="w-full h-full bg-white rounded-lg overflow-hidden shadow-inner">
+            {/* Content iframe */}
+            <div className="flex-1 bg-zinc-950 p-2 overflow-hidden">
+              <div className="w-full h-full bg-white rounded-xl overflow-hidden shadow-inner">
                 {editableUrl ? (
                   <iframe
                     src={editableUrl}
@@ -118,31 +122,25 @@ const IframeModal = ({ isOpen, onClose, iframeUrl, onUrlChange }) => {
                     sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-modals"
                   />
                 ) : (
-                  <div className="flex items-center justify-center h-full bg-gray-100">
-                    <div className="text-center text-gray-500">
-                      <div className="text-2xl mb-2">⏳</div>
-                      <div>Loading preview...</div>
-                    </div>
+                  <div className="flex flex-col items-center justify-center h-full bg-zinc-950 text-zinc-500 gap-3">
+                    <div className="w-8 h-8 border-2 border-zinc-600 border-t-transparent rounded-full animate-spin"></div>
+                    <span className="text-xs font-mono">Initializing WebContainer preview...</span>
                   </div>
                 )}
               </div>
             </div>
 
             {/* Footer */}
-            <div className="p-4 bg-gray-800/70 border-t border-gray-700/50">
-              <div className="flex items-center justify-between">
-                <div className="text-sm text-gray-400">
-                  <span className="text-cyan-300 font-semibold">CollabCode</span> - Where ideas come to life through collaborative coding! 🚀✨
-                </div>
-                <div className="flex space-x-2">
-                  <button
-                    onClick={onClose}
-                    className="px-4 py-2 bg-gray-600/80 hover:bg-gray-500 text-white rounded-md transition-colors shadow-md font-medium"
-                  >
-                    Close
-                  </button>
-                </div>
-              </div>
+            <div className="px-5 py-3 bg-zinc-950/80 border-t border-zinc-800/80 flex items-center justify-between text-xs text-zinc-400">
+              <span className="font-mono text-[11px] text-zinc-500">
+                In-Browser WebContainer Sandbox
+              </span>
+              <button
+                onClick={onClose}
+                className="px-4 py-1.5 bg-zinc-800 hover:bg-zinc-700 text-zinc-200 hover:text-white rounded-lg transition font-medium text-xs cursor-pointer"
+              >
+                Close
+              </button>
             </div>
           </motion.div>
         </motion.div>

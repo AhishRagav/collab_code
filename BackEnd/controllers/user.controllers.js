@@ -179,19 +179,12 @@ export const usersexceptinproject=async (req,res)=>{
 // Logout controller
 export const logoutcontroller = async (req, res) => {
   try {
-    // Get token from cookie or Authorization header
-    const token = req.cookies.token || 
-      (req.headers.authorization && req.headers.authorization.split(' ')[1]);
-
-    // Add token to blacklist in Redis (expires in 24 hrs)
-    redisclient.set(token,'logout','EX',60*60*24);
-
-    res.status(200).json({
-      message : "user logged out successfully"
-    })
-  }
-  catch (err) {
+    res.clearCookie("token");
+    return res.status(200).json({
+      message: "user logged out successfully"
+    });
+  } catch (err) {
     console.log(err);
-    res.status(400).send(err);
+    return res.status(400).json({ message: err.message });
   }
-}
+};
