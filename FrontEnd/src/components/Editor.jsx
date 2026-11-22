@@ -8,6 +8,7 @@ import IframeModal from "./modals/IframeModal.jsx";
 import { receiveMessage, sendMessage, initializeSocket } from "@/config/socket.js";
 import { UserContext } from "@/context/Usercontext.jsx";
 import Message from "./Message.jsx";
+import CodeEditor from "./CodeEditor.jsx";
 import { getWebContainer } from "@/config/webcontainer.js";
 import FileExplorer, { flattenFileTree, unflattenToWebContainerTree } from "./FileExplorer.jsx";
 import {
@@ -359,20 +360,39 @@ const Editor = () => {
     [saveProjectFileTree]
   );
 
+  const autoSaveTimerRef = useRef(null);
+
+  const handleCodeChange = useCallback(
+    (newCode) => {
+      if (!currentFile) return;
+      setFileTree((prev) => {
+        const next = {
+          ...prev,
+          [currentFile]: {
+            file: { contents: newCode },
+          },
+        };
+        fileTreeRef.current = next;
+        return next;
+      });
+
+      if (autoSaveTimerRef.current) {
+        clearTimeout(autoSaveTimerRef.current);
+      }
+      autoSaveTimerRef.current = setTimeout(() => {
+        saveProjectFileTree(fileTreeRef.current);
+      }, 1500);
+    },
+    [currentFile, saveProjectFileTree]
+  );
+
   const handleManualSave = useCallback(() => {
     if (!currentFile) return;
-    const currentCode = codeEditorRef.current
-      ? codeEditorRef.current.innerText
-      : (fileTree[currentFile]?.file?.contents || "");
-    const updated = {
-      ...fileTree,
-      [currentFile]: {
-        file: { contents: currentCode },
-      },
-    };
-    setFileTree(updated);
-    saveProjectFileTree(updated);
-  }, [currentFile, fileTree, saveProjectFileTree]);
+    if (autoSaveTimerRef.current) {
+      clearTimeout(autoSaveTimerRef.current);
+    }
+    saveProjectFileTree(fileTreeRef.current);
+  }, [currentFile, saveProjectFileTree]);
 
   useEffect(() => {
     const handleKeyDown = (e) => {
@@ -384,23 +404,6 @@ const Editor = () => {
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [handleManualSave]);
-
-  const handleFileContentUpdate = useCallback(
-    (e) => {
-      const updatedContent = e.target.innerText;
-      if (currentFile && fileTree[currentFile]?.file?.contents !== updatedContent) {
-        const updated = {
-          ...fileTree,
-          [currentFile]: {
-            file: { contents: updatedContent },
-          },
-        };
-        setFileTree(updated);
-        saveProjectFileTree(updated);
-      }
-    },
-    [currentFile, fileTree, saveProjectFileTree]
-  );
 
   const handleRunCode = async () => {
     console.log("Running code...");
@@ -646,21 +649,15 @@ const Editor = () => {
             </div>
           </div>
 
-          {/* Editable Code Buffer */}
-          <div className="flex-1 bg-zinc-950/90 p-4 overflow-auto custom-scrollbar">
+          {/* Editable Code Buffer with Colors & Syntax Highlighting */}
+          <div className="flex-1 overflow-hidden min-h-0">
             {currentFile ? (
-              <pre className="w-full h-full m-0">
-                <code
-                  ref={codeEditorRef}
-                  contentEditable
-                  suppressContentEditableWarning
-                  onBlur={handleFileContentUpdate}
-                  className="font-mono text-xs leading-relaxed block w-full h-full outline-none text-zinc-200"
-                  style={{ whiteSpace: "pre-wrap" }}
-                >
-                  {fileTree[currentFile]?.file?.contents || "// Start typing code..."}
-                </code>
-              </pre>
+              <CodeEditor
+                filename={currentFile}
+                value={fileTree[currentFile]?.file?.contents || ""}
+                onChange={handleCodeChange}
+                onSave={handleManualSave}
+              />
             ) : (
               <div className="flex flex-col items-center justify-center h-full text-zinc-600 gap-2 font-mono text-xs">
                 <FileCode2 size={32} className="opacity-40" />

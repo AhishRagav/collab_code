@@ -1,0 +1,123 @@
+/* Modern VS Code / One Dark Pro inspired Prism syntax theme */
+
+.code-editor-wrapper {
+  font-family: "JetBrains Mono", "Fira Code", "SF Mono", Menlo, Monaco, Consolas, "Courier New", monospace !important;
+  font-size: 13px !important;
+  line-height: 1.6 !important;
+  background-color: transparent !important;
+}
+
+/* Tokens */
+.token.comment,
+.token.prolog,
+.token.doctype,
+.token.cdata {
+  color: #71717a !important;
+  font-style: italic !important;
+}
+
+.token.punctuation {
+  color: #a1a1aa !important;
+}
+
+.token.namespace {
+  opacity: 0.8 !important;
+}
+
+.token.tag,
+.token.deleted {
+  color: #f43f5e !important; /* Vibrant rose for HTML/JSX tags */
+  font-weight: 500 !important;
+}
+
+.token.tag .token.punctuation {
+  color: #fda4af !important;
+}
+
+.token.attr-name {
+  color: #fbbf24 !important; /* Golden amber for HTML/JSX attributes */
+}
+
+.token.attr-value,
+.token.string,
+.token.char {
+  color: #34d399 !important; /* Bright emerald mint for strings */
+}
+
+.token.attr-value .token.punctuation {
+  color: #6ee7b7 !important;
+}
+
+.token.keyword,
+.token.atrule {
+  color: #c084fc !important; /* Elegant purple for keywords (const, let, import, return) */
+  font-weight: 600 !important;
+}
+
+.token.function,
+.token.function-variable {
+  color: #38bdf8 !important; /* Sky blue for function names */
+  font-weight: 500 !important;
+}
+
+.token.class-name {
+  color: #38bdf8 !important; /* Cyan blue for React components and classes */
+}
+
+.token.property {
+  color: #e2e8f0 !important; /* Clean light slate for object keys / CSS properties */
+}
+
+.token.boolean,
+.token.number {
+  color: #fb923c !important; /* Vibrant orange for numbers and booleans */
+}
+
+.token.selector {
+  color: #f472b6 !important; /* Pink for CSS selectors */
+}
+
+.token.constant,
+.token.symbol {
+  color: #f87171 !important;
+}
+
+.token.operator,
+.token.entity,
+.token.url {
+  color: #38bdf8 !important; /* Bright cyan for operators (+, -, =>, =) */
+}
+
+.token.regex,
+.token.important,
+.token.variable {
+  color: #facc15 !important;
+}
+
+.token.important,
+.token.bold {
+  font-weight: bold !important;
+}
+
+.token.italic {
+  font-style: italic !important;
+}
+
+.token.entity {
+  cursor: help !important;
+}
+
+/* Caret color */
+.code-editor-textarea {
+  caret-color: #38bdf8 !important;
+}
+
+/* Ensure editor pre and textarea perfectly align */
+.code-editor-wrapper pre,
+.code-editor-wrapper textarea {
+  font-family: "JetBrains Mono", "Fira Code", "SF Mono", Menlo, Monaco, Consolas, "Courier New", monospace !important;
+  font-size: 13px !important;
+  line-height: 1.6 !important;
+  letter-spacing: 0px !important;
+  tab-size: 2 !important;
+}

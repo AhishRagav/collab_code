@@ -70,11 +70,11 @@ const FloatingDockDesktop = ({ className, visibleItems = {} }) => {
         className
       )}
     >
-      {filteredItems.map((item) => (
+      {filteredItems.map(({ key, ...itemProps }) => (
         <IconContainer
           mouseX={mouseX}
-          key={item.title}
-          {...item}
+          key={key}
+          {...itemProps}
           navigate={navigate}
         />
       ))}
